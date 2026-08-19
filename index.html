@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MilCal 12W">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>12-Week Military Calisthenics</title>
+  <style>
+    :root{
+      --bg:#08101d; --panel:#111827; --panel2:#162033; --line:#26344d;
+      --text:#f3f4f6; --muted:#9ca3af; --accent:#22c55e; --accent2:#16a34a;
+      --warn:#f59e0b; --danger:#ef4444; --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{background:var(--bg);color-scheme:dark}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,a,input{font:inherit}
+    button,a{touch-action:manipulation}
+    .app{max-width:720px;margin:0 auto;padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .brand{font-size:1.05rem;font-weight:800}
+    .sub{color:var(--muted);font-size:.84rem}
+    .pill{background:#173121;color:#86efac;border:1px solid #245a36;border-radius:999px;padding:6px 10px;font-size:.78rem;font-weight:700;white-space:nowrap}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+    .stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+    .stat{padding:11px;text-align:center}
+    .stat strong{display:block;font-size:1.45rem;line-height:1.1}
+    .stat span{display:block;color:var(--muted);font-size:.74rem;margin-top:3px}
+    .card{padding:14px;margin:10px 0}
+    .hero{background:linear-gradient(145deg,#13293b,#132019)}
+    .hero h1{font-size:1.28rem;margin:4px 0 6px}
+    .hero p{margin:0;color:#cbd5e1;font-size:.9rem}
+    .progress{height:9px;background:#26344d;border-radius:999px;overflow:hidden;margin-top:10px}
+    .progress>div{height:100%;width:0;background:var(--accent);transition:width .2s}
+    .row{display:flex;align-items:center;gap:10px}
+    .between{justify-content:space-between}
+    .section-title{font-size:1rem;font-weight:800;margin:18px 2px 8px}
+    .workout-list{display:grid;gap:8px}
+    .exercise{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11px}
+    .exercise-main{display:grid;grid-template-columns:30px 1fr auto;gap:9px;align-items:center}
+    .check{width:24px;height:24px;accent-color:var(--accent)}
+    .ex-name{font-weight:750;line-height:1.25}
+    .dose{color:var(--muted);font-size:.82rem;margin-top:3px}
+    .learn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 10px;border-radius:11px;text-decoration:none;background:#1d2b42;color:#dbeafe;border:1px solid #304463;font-size:.8rem;font-weight:750}
+    .learn:active{transform:scale(.98)}
+    .note{font-size:.86rem;color:#cbd5e1;line-height:1.45}
+    .button{min-height:44px;border:0;border-radius:13px;padding:10px 13px;font-weight:800}
+    .primary{background:var(--accent);color:#052e16}
+    .secondary{background:#1c293d;color:var(--text);border:1px solid #33445f}
+    .ghost{background:transparent;color:#cbd5e1;border:1px solid var(--line)}
+    .full{width:100%}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .input-wrap{background:#0e1728;border:1px solid var(--line);border-radius:13px;padding:9px 11px}
+    input[type=date]{width:100%;border:0;outline:0;background:transparent;color:var(--text)}
+    .hidden{display:none!important}
+    .complete{border-color:#225b38;background:#10271a}
+    .rest{border-color:#6b4c13;background:#251b0c}
+    .history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+    .history-row:last-child{border-bottom:0}
+    .status-ok{color:#86efac;font-weight:800;font-size:.82rem}
+    .status-miss{color:#fbbf24;font-weight:800;font-size:.82rem}
+    .library-search{width:100%;background:#0e1728;border:1px solid var(--line);border-radius:13px;padding:11px;color:var(--text)}
+    .lib-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+    .lib-row:last-child{border-bottom:0}
+    .bottomnav{position:fixed;left:0;right:0;bottom:0;background:rgba(8,16,29,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:20}
+    .bottomnav-inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .navbtn{min-height:48px;background:transparent;color:var(--muted);border:0;border-radius:12px;font-size:.76rem;font-weight:750}
+    .navbtn.active{background:#173121;color:#86efac}
+    .small{font-size:.78rem;color:var(--muted)}
+    .today-badge{font-size:.72rem;color:#86efac;font-weight:800}
+    .install{background:#101a2b;border:1px dashed #3b4e6c}
+    @media(max-width:380px){
+      .exercise-main{grid-template-columns:28px 1fr}
+      .learn{grid-column:2/3;margin-top:4px;justify-self:start}
+      .stats{gap:6px}.stat{padding:9px 4px}.stat strong{font-size:1.25rem}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div class="brand">MILCAL · 12 WEEK</div>
+      <div id="realDate" class="sub"></div>
+    </div>
+    <div id="weekPill" class="pill">Week 1</div>
+  </div>
+
+  <section id="todayView">
+    <div class="stats">
+      <div class="stat"><strong id="monthStat">1</strong><span>MONTH</span></div>
+      <div class="stat"><strong id="weekStat">1</strong><span>WEEK</span></div>
+      <div class="stat"><strong id="dayStat">1</strong><span>DAY</span></div>
+    </div>
+
+    <div class="card hero">
+      <div class="row between">
+        <span id="phaseLabel" class="small">Foundation</span>
+        <span id="calendarProgressText" class="small">1 / 84</span>
+      </div>
+      <h1 id="workoutTitle">Push + Core</h1>
+      <p><span id="duration">30–40 min</span> · Rest <span id="rest">60–90 sec</span> · <span id="goal">Learn technique</span></p>
+      <div class="progress"><div id="calendarProgress"></div></div>
+    </div>
+
+    <div id="restCard" class="card rest hidden">
+      <div style="font-weight:800">Recovery day</div>
+      <p class="note">No formal workout today. Easy walking and gentle mobility are fine. Recovery is part of the program.</p>
+    </div>
+
+    <div id="workoutArea">
+      <div class="row between">
+        <div class="section-title">Today's workout</div>
+        <div id="doneCount" class="small">0 / 0 done</div>
+      </div>
+      <div class="progress" style="margin-bottom:10px"><div id="sessionProgress"></div></div>
+      <div id="exerciseList" class="workout-list"></div>
+
+      <div class="card">
+        <div style="font-weight:800">Effort target</div>
+        <div id="effortText" class="note" style="margin-top:5px"></div>
+      </div>
+
+      <button id="completeBtn" class="button primary full" type="button">Complete today's workout</button>
+    </div>
+
+    <div class="section-title">Navigate</div>
+    <div class="two">
+      <button id="prevBtn" class="button secondary" type="button">← Previous</button>
+      <button id="nextBtn" class="button secondary" type="button">Tomorrow →</button>
+    </div>
+    <button id="jumpTodayBtn" class="button ghost full" style="margin-top:8px" type="button">Return to actual today</button>
+  </section>
+
+  <section id="historyView" class="hidden">
+    <div class="section-title">Workout history</div>
+    <div class="card">
+      <div id="historyStats" class="note"></div>
+    </div>
+    <div id="historyList" class="card"></div>
+  </section>
+
+  <section id="libraryView" class="hidden">
+    <div class="section-title">Exercise library</div>
+    <div class="card">
+      <input id="librarySearch" class="library-search" type="search" placeholder="Search exercise…">
+      <div class="small" style="margin-top:8px">Tap “Learn” to open a YouTube technique tutorial/search. Your workout stays saved, so use Back to return and continue.</div>
+    </div>
+    <div id="libraryList" class="card"></div>
+  </section>
+
+  <section id="settingsView" class="hidden">
+    <div class="section-title">Program settings</div>
+    <div class="card">
+      <label for="startDate" style="font-weight:800">Program start date</label>
+      <div class="input-wrap" style="margin-top:8px"><input id="startDate" type="date"></div>
+      <div class="small" style="margin-top:8px">Default: 19 August 2026. Month, week and day are calculated automatically from this date.</div>
+      <button id="saveStartBtn" class="button primary full" style="margin-top:10px" type="button">Save start date</button>
+    </div>
+
+    <div class="card install">
+      <div style="font-weight:800">Put this on your Home Screen</div>
+      <p class="note"><b>Android / Chrome:</b> open the hosted app, tap the browser menu, then “Add to Home screen” or “Install app”.</p>
+      <p class="note"><b>iPhone / Safari:</b> open the hosted app, tap Share, then “Add to Home Screen”.</p>
+      <p class="small">The workout app shell works offline after first load; YouTube tutorials still need internet.</p>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800">Training note</div>
+      <p class="note">If you miss a workout, use Previous/History to see it. Do not double two hard sessions into one day. Stop an exercise if you feel sharp or unusual pain.</p>
+    </div>
+  </section>
+</div>
+
+<nav class="bottomnav">
+  <div class="bottomnav-inner">
+    <button class="navbtn active" data-view="todayView" type="button">TODAY</button>
+    <button class="navbtn" data-view="historyView" type="button">HISTORY</button>
+    <button class="navbtn" data-view="libraryView" type="button">EXERCISES</button>
+    <button class="navbtn" data-view="settingsView" type="button">SETTINGS</button>
+  </div>
+</nav>
+
+<script>
+const DEFAULT_START='2026-08-19';
+const DAY=86400000;
+const dayNames=['Push + Core','Legs + Conditioning','Pull + Grip + Posterior Chain','Recovery + Mobility','Full-Body Military Circuit','Explosive / Cardio + Core','Full Rest'];
+
+const phases=[
+ {duration:'30–40 min',rest:'60–90 sec',goal:'Learn technique',effort:'Keep 2–3 good repetitions in reserve. Move slowly and learn clean form.'},
+ {duration:'40–45 min',rest:'60–90 sec',goal:'Build endurance',effort:'Work steadily, but stop a set when technique begins to deteriorate.'},
+ {duration:'45–50 min',rest:'45–75 sec',goal:'Add volume',effort:'Most sets should feel challenging but controlled. Keep about 2 repetitions in reserve.'},
+ {duration:'50–55 min',rest:'45–75 sec',goal:'Increase difficulty',effort:'Push the final set harder while keeping clean movement and controlled breathing.'},
+ {duration:'50–60 min',rest:'30–60 sec',goal:'Military work capacity',effort:'Work at a strong sustainable pace. Do not sacrifice range of motion for speed.'},
+ {duration:'55–65 min',rest:'30–60 sec',goal:'Intermediate preparation',effort:'Hard but repeatable. Finish tired, not destroyed; quality repetitions still count most.'}
+];
+
+const directVideos={
+ 'Jumping Jacks':'https://www.youtube.com/watch?v=uLVt6u15L98',
+ 'Push-Up':'https://www.youtube.com/watch?v=WDIpL0pjun0',
+ 'Plank':'https://www.youtube.com/watch?v=mwlp75MS6Rg',
+ 'Pull-Up':'https://www.youtube.com/watch?v=rmdn5X_KLkY',
+ 'Squat Thrust':'https://www.youtube.com/watch?v=Ny8JWqh4lNg',
+ 'Burpee':'https://www.youtube.com/watch?v=qLBImHhCXSw',
+ 'Jump Squat':'https://www.youtube.com/watch?v=tZSYZdtbONc'
+};
+
+const exerciseLibrary=[
+ 'Push-Up','Hand-Release Push-Up','Diamond Push-Up','Wide-Grip Push-Up','Decline Push-Up','Pike Push-Up','Dips',
+ 'Pull-Up','Chin-Up','Inverted / Australian Row','Dead Hang','Scapular Pull-Up',
+ 'Air Squat','Walking Lunge','Reverse Lunge','Forward Lunge','Split Squat','Jump Squat','Bulgarian Split Squat','Calf Raise','Wall Sit',
+ 'Crunch','Sit-Up','Leg Raise','Plank','Side Plank','Flutter Kicks','Bicycle Crunch','Mountain Climbers','Hollow-Body Hold','V-Ups','Reverse Crunch',
+ 'Burpee','8-Count Body Builder','Squat Thrust','Bear Crawl','Crab Walk','Army Crawl / Low Crawl','Inchworm',
+ 'Jumping Jacks','High Knees','Butt Kicks','Tuck Jumps','Broad Jumps','Skater Jumps','Lateral Hops',
+ 'Superman Hold','Superman Repetitions','Glute Bridge','Single-Leg Glute Bridge','Bird Dog',
+ 'Flexed-Arm Hang','Towel Hang'
+];
+
+function ytLink(name){
+ if(directVideos[name]) return directVideos[name];
+ return 'https://www.youtube.com/results?search_query='+encodeURIComponent(name+' proper form technique tutorial');
+}
+
+const W={
+0:[
+ [['Jumping Jacks','3 min'],['Inchworm','2–3 min'],['Push-Up','3 × 6–10'],['Hand-Release Push-Up','2 × 5–8'],['Crunch','2 × 10–15'],['Plank','3 × 20–30 sec'],['Glute Bridge','2 × 12–15']],
+ [['Jumping Jacks','3 min'],['High Knees','3 min'],['Push-Up','3 × 8–12'],['Wide-Grip Push-Up','3 × 6–10'],['Diamond Push-Up','2 × 5–8'],['Sit-Up','3 × 10–15'],['Side Plank','3 × 20–30 sec / side']],
+ [['High Knees','4 min'],['Inchworm','3 min'],['Hand-Release Push-Up','3 × 10–15'],['Diamond Push-Up','3 × 6–10'],['Dips','3 × 5–10'],['Leg Raise','3 × 8–12'],['Flutter Kicks','3 × 20–30 sec']],
+ [['Jumping Jacks','4 min'],['Inchworm','3 min'],['Decline Push-Up','3 × 6–12'],['Pike Push-Up','3 × 5–10'],['Dips','3 × 8–12'],['Bicycle Crunch','3 × 16–24 total'],['Hollow-Body Hold','3 × 20–35 sec']],
+ [['Jumping Jacks','4 min'],['High Knees','4 min'],['Push-Up','4 × 12–18'],['Decline Push-Up','3 × 8–12'],['Pike Push-Up','3 × 6–10'],['Dips','3 × 8–15'],['Reverse Crunch','3 × 12–18'],['Plank','3 × 45–75 sec']],
+ [['Jumping Jacks','4 min'],['Inchworm','4 min'],['Hand-Release Push-Up','4 × 12–20'],['Diamond Push-Up','3 × 8–15'],['Pike Push-Up','4 × 6–12'],['Dips','4 × 8–15'],['V-Ups','3 × 8–15'],['Side Plank','3 × 40–60 sec / side']]
+],
+1:[
+ [['Butt Kicks','3 min'],['Air Squat','3 × 12–20'],['Reverse Lunge','2 × 6–10 / leg'],['Calf Raise','3 × 15–20'],['Wall Sit','3 × 20–30 sec'],['Mountain Climbers','3 × 20 total']],
+ [['High Knees','3 min'],['Air Squat','3 × 15–25'],['Walking Lunge','3 × 8–12 / leg'],['Forward Lunge','2 × 8–10 / leg'],['Calf Raise','3 × 20'],['Burpee','3 × 5–7']],
+ [['Butt Kicks','3 min'],['Walking Lunge','3 × 10–14 / leg'],['Split Squat','3 × 8–12 / leg'],['Wall Sit','3 × 35–50 sec'],['Calf Raise','4 × 15–25'],['Squat Thrust','4 × 8–12']],
+ [['High Knees','3 min'],['Lateral Hops','3 × 10 / side'],['Bulgarian Split Squat','3 × 8–12 / leg'],['Air Squat','4 × 20'],['Jump Squat','3 × 6–10'],['Calf Raise','4 × 20–25'],['Burpee','4 × 6–10']],
+ [['Butt Kicks','3 min'],['Skater Jumps','3 × 8 / side'],['Bulgarian Split Squat','4 × 8–12 / leg'],['Forward Lunge','3 × 12 / leg'],['Jump Squat','4 × 8–12'],['Wall Sit','3 × 60 sec'],['8-Count Body Builder','4 × 5–8']],
+ [['High Knees','4 min'],['Lateral Hops','4 × 12 / side'],['Air Squat','4 × 25–35'],['Walking Lunge','4 × 12–15 / leg'],['Bulgarian Split Squat','3 × 10–15 / leg'],['Jump Squat','4 × 10–15'],['Burpee','4 × 8–12']]
+],
+2:[
+ [['Inchworm','3 min'],['Scapular Pull-Up','3 × 5–8'],['Inverted / Australian Row','3 × 6–12'],['Dead Hang','3 × 15–30 sec'],['Bird Dog','2 × 8 / side'],['Glute Bridge','3 × 12–15']],
+ [['Inchworm','3 min'],['Scapular Pull-Up','3 × 6–10'],['Inverted / Australian Row','3 × 8–15'],['Chin-Up','3 × 2–5 (assisted if needed)'],['Dead Hang','3 × 20–40 sec'],['Superman Hold','3 × 20–30 sec'],['Single-Leg Glute Bridge','2 × 8–12 / leg']],
+ [['Inchworm','3 min'],['Dead Hang','2 × 20 sec'],['Pull-Up','4 × 2–6 (assisted if needed)'],['Chin-Up','3 × 3–6'],['Inverted / Australian Row','3 × 10–15'],['Flexed-Arm Hang','3 × 10–20 sec'],['Superman Repetitions','3 × 10–15']],
+ [['Scapular Pull-Up','3 × 8'],['Inchworm','3 min'],['Pull-Up','4 × 3–7'],['Chin-Up','4 × 3–7'],['Inverted / Australian Row','3 × 12–18'],['Flexed-Arm Hang','3 × 15–30 sec'],['Bird Dog','3 × 10 / side']],
+ [['Dead Hang','2 × 30 sec'],['Scapular Pull-Up','3 × 8–10'],['Pull-Up','5 × 3–8'],['Chin-Up','4 × 4–8'],['Inverted / Australian Row','4 × 12–20'],['Towel Hang','3 × 10–25 sec — safe bar only'],['Single-Leg Glute Bridge','3 × 12 / leg']],
+ [['Inchworm','4 min'],['Scapular Pull-Up','3 × 10'],['Pull-Up','5 × 4–10'],['Chin-Up','4 × 5–10'],['Inverted / Australian Row','4 × 15–20'],['Dead Hang','3 × 45–60 sec'],['Towel Hang','3 × 15–30 sec — safe bar only'],['Superman Repetitions','3 × 15–20']]
+],
+3:[
+ [['Easy walk / march','10–15 min'],['Bird Dog','2 × 8 / side'],['Glute Bridge','2 × 12'],['Inchworm','2 × 5 gentle'],['Easy mobility','8–10 min']],
+ [['Easy walk / march','15–20 min'],['Bird Dog','2 × 10 / side'],['Glute Bridge','2 × 15'],['Superman Hold','2 × 20 sec'],['Easy mobility','8–10 min']],
+ [['Easy walk / march','15–20 min'],['Bird Dog','3 × 8 / side'],['Single-Leg Glute Bridge','2 × 8 / leg'],['Inchworm','2 × 5 gentle'],['Easy mobility','10 min']],
+ [['Easy walk / march','20 min'],['Bird Dog','2 × 10 / side'],['Glute Bridge','3 × 12'],['Superman Hold','2 × 25 sec'],['Easy mobility','10 min']],
+ [['Easy walk / march','20–25 min'],['Bird Dog','2 × 10 / side'],['Single-Leg Glute Bridge','2 × 10 / leg'],['Inchworm','2 × 6 gentle'],['Easy mobility','10 min']],
+ [['Easy walk / march','20–30 min'],['Bird Dog','2 × 12 / side'],['Glute Bridge','2 × 15'],['Superman Hold','2 × 30 sec'],['Easy mobility','10 min']]
+],
+4:[
+ [['Jumping Jacks','5 min'],['Push-Up','8 reps'],['Air Squat','15 reps'],['Sit-Up','10 reps'],['Squat Thrust','6 reps'],['Bear Crawl','10–15 m'],['CIRCUIT','2 rounds']],
+ [['Jumping Jacks','3 min'],['High Knees','3 min'],['Hand-Release Push-Up','10 reps'],['Walking Lunge','8 / leg'],['Reverse Crunch','12 reps'],['Burpee','6 reps'],['Crab Walk','10–15 m'],['CIRCUIT','3 rounds']],
+ [['Inchworm','3 min'],['High Knees','4 min'],['Push-Up','12 reps'],['Air Squat','20 reps'],['Mountain Climbers','20 total'],['8-Count Body Builder','5 reps'],['Army Crawl / Low Crawl','10–15 m'],['CIRCUIT','3 rounds']],
+ [['Jumping Jacks','4 min'],['Inchworm','3 min'],['Diamond Push-Up','8–10 reps'],['Reverse Lunge','10 / leg'],['Leg Raise','10 reps'],['Burpee','8 reps'],['Bear Crawl','15–20 m'],['CIRCUIT','3–4 rounds']],
+ [['High Knees','4 min'],['Butt Kicks','4 min'],['Push-Up','15 reps'],['Air Squat','25 reps'],['Sit-Up','15 reps'],['8-Count Body Builder','7 reps'],['Army Crawl / Low Crawl','15–20 m'],['Crab Walk','15 m'],['CIRCUIT','4 rounds']],
+ [['Jumping Jacks','4 min'],['Inchworm','4 min'],['Hand-Release Push-Up','15–20 reps'],['Walking Lunge','12 / leg'],['V-Ups','10–15 reps'],['Burpee','10 reps'],['Bear Crawl','20 m'],['Army Crawl / Low Crawl','20 m'],['CIRCUIT','4–5 rounds']]
+],
+5:[
+ [['Jumping Jacks','5 min'],['High Knees','4 × 20 sec'],['Butt Kicks','4 × 20 sec'],['Lateral Hops','3 × 10 / side'],['Flutter Kicks','3 × 20 sec'],['Side Plank','2 × 20 sec / side']],
+ [['Jumping Jacks','6 min'],['Skater Jumps','3 × 8 / side'],['Lateral Hops','3 × 12 / side'],['High Knees','5 × 20 sec'],['Bicycle Crunch','3 × 20 total'],['Plank','3 × 30–45 sec']],
+ [['Butt Kicks','3 min'],['High Knees','4 min'],['Broad Jumps','4 × 4'],['Skater Jumps','4 × 8 / side'],['Lateral Hops','4 × 12 / side'],['Mountain Climbers','4 × 20 total'],['Hollow-Body Hold','3 × 20–30 sec']],
+ [['Jumping Jacks','3 min'],['High Knees','4 min'],['Tuck Jumps','4 × 4–6'],['Broad Jumps','4 × 4–5'],['Skater Jumps','4 × 10 / side'],['Flutter Kicks','4 × 25 sec'],['Reverse Crunch','3 × 15']],
+ [['Butt Kicks','4 min'],['Jumping Jacks','4 min'],['Tuck Jumps','4 × 5–8'],['Broad Jumps','5 × 4'],['Skater Jumps','4 × 12 / side'],['High Knees','6 × 25 sec'],['V-Ups','3 × 10–15'],['Plank','3 × 60 sec']],
+ [['Jumping Jacks','4 min'],['High Knees','4 min'],['Tuck Jumps','5 × 5–8'],['Broad Jumps','5 × 5'],['Lateral Hops','4 × 15 / side'],['Skater Jumps','4 × 15 / side'],['Mountain Climbers','5 × 30 total'],['Hollow-Body Hold','3 × 35–45 sec']]
+]
+};
+
+function parseDate(s){
+ const [y,m,d]=s.split('-').map(Number);
+ return new Date(y,m-1,d);
+}
+function iso(d){
+ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),da=String(d.getDate()).padStart(2,'0');
+ return `${y}-${m}-${da}`;
+}
+function startDate(){ return parseDate(localStorage.getItem('milcalStart')||DEFAULT_START); }
+function today(){ const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+function info(d){
+ const elapsed=Math.floor((d-startDate())/DAY);
+ if(elapsed<0) return {before:true,elapsed,week:1,day:1,phase:0,month:1};
+ const rawWeek=Math.floor(elapsed/7)+1;
+ return {before:false,finished:rawWeek>12,elapsed,week:Math.min(rawWeek,12),day:(elapsed%7)+1,phase:Math.min(5,Math.floor((rawWeek-1)/2)),month:Math.min(3,Math.ceil(rawWeek/4))};
+}
+function phaseName(month){ return month===1?'Foundation':month===2?'Build':'Intermediate preparation'; }
+function keyFor(d){ return 'milcal:'+iso(d); }
+function getRecord(d){ try{return JSON.parse(localStorage.getItem(keyFor(d))||'{}')}catch{return {}} }
+function saveRecord(d,obj){ localStorage.setItem(keyFor(d),JSON.stringify(obj)); }
+
+let viewed=today();
+
+const $=id=>document.getElementById(id);
+$('realDate').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+
+function render(){
+ const x=info(viewed);
+ if(x.before){ viewed=startDate(); return render(); }
+ $('monthStat').textContent=x.month;
+ $('weekStat').textContent=x.week;
+ $('dayStat').textContent=x.day;
+ $('weekPill').textContent=x.finished?'Complete':`Week ${x.week} of 12`;
+ $('phaseLabel').textContent=`Month ${x.month} · ${phaseName(x.month)}`;
+ $('calendarProgressText').textContent=`${Math.min(84,x.elapsed+1)} / 84`;
+ $('calendarProgress').style.width=`${Math.min(100,Math.max(0,(x.elapsed+1)/84*100))}%`;
+ $('workoutTitle').textContent=x.finished?'12-week program complete':dayNames[x.day-1];
+ const p=phases[x.phase];
+ $('duration').textContent=x.day===7?'Rest':p.duration;
+ $('rest').textContent=x.day===7?'—':p.rest;
+ $('goal').textContent=p.goal;
+ $('effortText').textContent=p.effort;
+
+ const isRest=x.day===7 || x.finished;
+ $('restCard').classList.toggle('hidden',!isRest);
+ $('workoutArea').classList.toggle('hidden',isRest);
+ if(x.finished){
+   $('restCard').querySelector('div').textContent='12 weeks complete';
+   $('restCard').querySelector('p').textContent='Re-test your push-ups, pull-ups, plank, dead hang and circuit capacity before choosing the next training block.';
+ }else{
+   $('restCard').querySelector('div').textContent='Recovery day';
+   $('restCard').querySelector('p').textContent='No formal workout today. Easy walking and gentle mobility are fine. Recovery is part of the program.';
+ }
+ if(!isRest) renderExercises(x);
+ $('jumpTodayBtn').style.display=iso(viewed)===iso(today())?'none':'block';
+}
+function renderExercises(x){
+ const list=$('exerciseList'); list.innerHTML='';
+ const rec=getRecord(viewed);
+ const checked=rec.checked||{};
+ const items=W[x.day-1][x.phase];
+ items.forEach((it,i)=>{
+   const [name,dose]=it;
+   const row=document.createElement('div'); row.className='exercise'+(checked[i]?' complete':'');
+   const main=document.createElement('div'); main.className='exercise-main';
+   const cb=document.createElement('input'); cb.type='checkbox'; cb.className='check'; cb.checked=!!checked[i];
+   const txt=document.createElement('div');
+   const nm=document.createElement('div'); nm.className='ex-name'; nm.textContent=name;
+   const ds=document.createElement('div'); ds.className='dose'; ds.textContent=dose;
+   txt.append(nm,ds);
+   main.append(cb,txt);
+   if(name!=='CIRCUIT' && !name.toLowerCase().includes('easy mobility') && !name.toLowerCase().includes('easy walk')){
+     const a=document.createElement('a'); a.className='learn'; a.href=ytLink(name); a.target='_blank'; a.rel='noopener'; a.textContent='▶ Learn';
+     main.append(a);
+   }
+   row.append(main); list.append(row);
+   cb.addEventListener('change',()=>{
+      const r=getRecord(viewed); r.checked=r.checked||{}; r.checked[i]=cb.checked; saveRecord(viewed,r);
+      row.classList.toggle('complete',cb.checked); updateSession(items.length);
+   });
+ });
+ updateSession(items.length);
+}
+function updateSession(total){
+ const r=getRecord(viewed),checked=r.checked||{};
+ const done=Object.values(checked).filter(Boolean).length;
+ $('doneCount').textContent=`${done} / ${total} done`;
+ $('sessionProgress').style.width=`${total?done/total*100:0}%`;
+ $('completeBtn').textContent=r.completed?'✓ Workout completed':'Complete today\\'s workout';
+}
+$('completeBtn').addEventListener('click',()=>{
+ const r=getRecord(viewed); r.completed=!r.completed; if(r.completed) r.completedAt=new Date().toISOString(); saveRecord(viewed,r);
+ updateSession(W[info(viewed).day-1][info(viewed).phase].length);
+ renderHistory();
+});
+$('prevBtn').addEventListener('click',()=>{ const d=new Date(viewed);d.setDate(d.getDate()-1);if(d>=startDate()){viewed=d;render()} });
+$('nextBtn').addEventListener('click',()=>{ const d=new Date(viewed);d.setDate(d.getDate()+1);viewed=d;render() });
+$('jumpTodayBtn').addEventListener('click',()=>{viewed=today();render()});
+
+function renderHistory(){
+ let completed=0,training=0,rows=[];
+ const s=startDate(),now=today();
+ for(let i=0;i<84;i++){
+   const d=new Date(s);d.setDate(d.getDate()+i);
+   if(d>now) break;
+   const x=info(d);
+   if(x.day!==7){ training++; if(getRecord(d).completed)completed++; }
+ }
+ $('historyStats').innerHTML=`Completed <b>${completed}</b> of <b>${training}</b> scheduled training days so far.`;
+ for(let i=0;i<14;i++){
+   const d=new Date(now);d.setDate(d.getDate()-i);
+   if(d<startDate()) break;
+   const x=info(d),r=getRecord(d);
+   const status=x.day===7?'Rest':r.completed?'Completed':'Not completed';
+   rows.push(`<div class="history-row"><div><b>${d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</b><div class="small">W${x.week} D${x.day} · ${dayNames[x.day-1]}</div></div><div class="${r.completed?'status-ok':'status-miss'}">${status}</div></div>`);
+ }
+ $('historyList').innerHTML=rows.join('');
+}
+
+function renderLibrary(filter=''){
+ const box=$('libraryList');box.innerHTML='';
+ exerciseLibrary.filter(n=>n.toLowerCase().includes(filter.toLowerCase())).forEach(name=>{
+   const row=document.createElement('div');row.className='lib-row';
+   const n=document.createElement('div');n.textContent=name;
+   const a=document.createElement('a');a.className='learn';a.href=ytLink(name);a.target='_blank';a.rel='noopener';a.textContent='▶ Learn';
+   row.append(n,a);box.append(row);
+ });
+}
+$('librarySearch').addEventListener('input',e=>renderLibrary(e.target.value));
+
+$('startDate').value=localStorage.getItem('milcalStart')||DEFAULT_START;
+$('saveStartBtn').addEventListener('click',()=>{
+ localStorage.setItem('milcalStart',$('startDate').value||DEFAULT_START);
+ viewed=today();
+ render();renderHistory();
+ alert('Start date saved.');
+});
+
+document.querySelectorAll('.navbtn').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+ ['todayView','historyView','libraryView','settingsView'].forEach(v=>$(v).classList.add('hidden'));
+ $(btn.dataset.view).classList.remove('hidden');
+ if(btn.dataset.view==='historyView')renderHistory();
+ if(btn.dataset.view==='libraryView')renderLibrary($('librarySearch').value||'');
+}));
+
+render();renderHistory();renderLibrary();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "12-Week Military Calisthenics",
+  "short_name": "MilCal 12W",
+  "description": "A mobile-first 12-week military calisthenics workout tracker.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#111827",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
