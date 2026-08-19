@@ -87,6 +87,7 @@
     <div>
       <div class="brand">MILCAL · 12 WEEK</div>
       <div id="realDate" class="sub"></div>
+      <div id="appStatus" class="sub" style="margin-top:2px">Loading workout engine…</div>
     </div>
     <div id="weekPill" class="pill">Week 1</div>
   </div>
@@ -169,6 +170,8 @@
       <p class="note"><b>iPhone / Safari:</b> open the hosted app, tap Share, then “Add to Home Screen”.</p>
       <p class="small">The workout app shell works offline after first load; YouTube tutorials still need internet.</p>
     </div>
+
+    <div class="small" style="text-align:center;margin:12px 0">App version 1.1 · Fixed interactive build</div>
 
     <div class="card">
       <div style="font-weight:800">Training note</div>
@@ -365,7 +368,7 @@ function updateSession(total){
  const done=Object.values(checked).filter(Boolean).length;
  $('doneCount').textContent=`${done} / ${total} done`;
  $('sessionProgress').style.width=`${total?done/total*100:0}%`;
- $('completeBtn').textContent=r.completed?'✓ Workout completed':'Complete today\\'s workout';
+ $('completeBtn').textContent = r.completed ? '✓ Workout completed' : "Complete today's workout";
 }
 $('completeBtn').addEventListener('click',()=>{
  const r=getRecord(viewed); r.completed=!r.completed; if(r.completed) r.completedAt=new Date().toISOString(); saveRecord(viewed,r);
@@ -424,6 +427,8 @@ document.querySelectorAll('.navbtn').forEach(btn=>btn.addEventListener('click',(
 }));
 
 render();renderHistory();renderLibrary();
+$('appStatus').textContent='Workout engine ready · v1.1';
+$('appStatus').style.color='#86efac';
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
